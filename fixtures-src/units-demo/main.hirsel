@@ -1,0 +1,60 @@
+// Tape debugger demo: three helper units answer over a connection while two
+// local tasks sleep on the clock, so the tape holds several streams, TURNs
+// between tasks, TAKEs between units and provider operations.
+type Job: cross {
+    id: u64,
+    reply: Client[u64],
+}
+
+type Nap: send {
+    clock: Clock,
+    ns: u64,
+}
+
+fn worker(take job: Job) -> u64 waits {
+    let Job(id: id, reply: reply) = take job
+    let mut sum = 0u64
+    for i in 0u64 .. (id + 1u64) * 1000u64 {
+        sum = sum + i
+    }
+    result.unwrap(conn.send(reply, sum))
+    id * 10u64
+}
+
+fn nap(take n: Nap) -> u64 waits {
+    let Nap(clock: clock, ns: ns) = take n
+    let start = host.mono_ns(clock)
+    std.clock.sleep_ns(clock, ns)
+    host.mono_ns(clock) - start
+}
+
+pub fn main(tasks: Tasks, out: Stdout, clock: Clock) -> Result[(), Exit] waits {
+    result.unwrap(stdout.write(out, "start\n"))
+    let (reply, inbox): (Client[u64], Inbox[u64]) = result.unwrap(conn.new(4u64, bytes 0u64))
+    let mut units: List[Task[u64]] = list.with_capacity(3u64)
+    for id in 0u64 .. 3u64 {
+        let job = Job(id: id, reply: conn.client(reply))
+        let h = match task.spawn_unit(tasks, bytes 4096u64, take job, worker) {
+            Ok(take h) => take h,
+            Error(_) => return Error(Exit(status: 3)),
+        }
+        list.push(mut units, take h)
+    }
+    let a = task.spawn(tasks, bytes 2048u64, Nap(clock: clock, ns: 2000000u64), nap)
+    let b = task.spawn(tasks, bytes 2048u64, Nap(clock: clock, ns: 1000000u64), nap)
+    let mut total = 0u64
+    for _ in 0u64 .. 3u64 {
+        total = total + result.unwrap(conn.receive(inbox))
+    }
+    let mut ids = 0u64
+    for _ in 0u64 .. 3u64 {
+        ids = ids + result.unwrap(task.join(option.unwrap(list.pop(mut units))))
+    }
+    let _ = result.unwrap(task.join(take a))
+    let _ = result.unwrap(task.join(take b))
+    if total == 0u64 || ids != 30u64 {
+        return Error(Exit(status: 1))
+    }
+    result.unwrap(stdout.write(out, "done\n"))
+    Ok(())
+}

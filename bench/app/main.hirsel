@@ -1,0 +1,64 @@
+// Recording overhead benchmark: `main MODE N`.
+//   0 compute   N loop iterations, no provider operation (recording should cost nothing)
+//   1 clock     N host.mono_ns reads: N OP frames with empty arguments
+//   2 write     N 32-byte stdout writes: N OP frames with digest arguments
+//   3 pingpong  N round trips between two tasks over channels: TURN and WAIT frames only
+type Pair: send {
+    rx: Receiver[u64],
+    tx: Sender[u64],
+}
+
+fn pong(take p: Pair) -> u64 waits {
+    let Pair(rx: rx, tx: tx) = take p
+    let mut seen = 0u64
+    loop {
+        match channel.receive(rx) {
+            Ok(v) => {
+                seen = seen + 1u64
+                result.unwrap(channel.send(tx, v + 1u64))
+            }
+            Error(_) => return seen,
+        }
+    }
+}
+
+pub fn main(tasks: Tasks, out: Stdout, clock: Clock, argv: Args) -> Result[(), Exit] waits {
+    let Some(ms) = args.get(argv, 0) else {
+        return Error(Exit(status: 2))
+    }
+    let Some(ns) = args.get(argv, 1) else {
+        return Error(Exit(status: 2))
+    }
+    let mode = result.unwrap(std.int.parse_uint(ms, 10u32))
+    let n = result.unwrap(std.int.parse_uint(ns, 10u32))
+    let mut acc = 0u64
+    if mode == 0u64 {
+        for i in 0u64 .. n {
+            acc = (acc * 31u64 + i) % 1000000007u64
+        }
+    } else if mode == 1u64 {
+        for _ in 0u64 .. n {
+            acc = acc + host.mono_ns(clock) % 7u64
+        }
+    } else if mode == 2u64 {
+        for _ in 0u64 .. n {
+            result.unwrap(stdout.write(out, "0123456789abcdef0123456789abcde\n"))
+        }
+    } else {
+        let (to_tx, to_rx): (Sender[u64], Receiver[u64]) = channel.new(1u64)
+        let (back_tx, back_rx): (Sender[u64], Receiver[u64]) = channel.new(1u64)
+        let h = task.spawn(tasks, bytes 65536u64, Pair(rx: take to_rx, tx: take back_tx), pong)
+        for i in 0u64 .. n {
+            result.unwrap(channel.send(to_tx, i))
+            acc = acc + result.unwrap(channel.receive(back_rx))
+        }
+        let _ = take to_tx
+        if result.unwrap(task.join(take h)) != n {
+            return Error(Exit(status: 1))
+        }
+    }
+    if acc == 123456789123u64 {
+        return Error(Exit(status: 9))
+    }
+    Ok(())
+}

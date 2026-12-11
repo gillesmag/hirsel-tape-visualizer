@@ -1,0 +1,13 @@
+[package]
+name = "tape-json"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Decode a Hirsel tape with hirsel-tape-format and print it as JSON for the tape debugger."
+
+[dependencies]
+hirsel-tape-format = { path = "../../hirsel/crates/hirsel-tape-format" }
+hirsel-core-ids = { path = "../../hirsel/crates/hirsel-core-ids" }
+serde_json = "1"
+
+[workspace]

@@ -1,0 +1,199 @@
+/*
+ * metrical theme: density, semantic colour and type for dense tools.
+ * Import it after the shadcn-svelte tokens in your global stylesheet.
+ *
+ * Density is one attribute on any element: data-density="compact" (default) or
+ * "comfortable". Every metrical component sizes itself from these variables.
+ */
+
+/*
+ * Fonts: upstream Vercel Geist (OFL) from the npm package "geist", which ships
+ * the arrows (U+2190-21FF), box drawing (U+2500-257F) and stylistic sets that
+ * the fontsource subsets drop. The urls are relative to this file, so the project
+ * root must hold node_modules/geist (npm, pnpm and yarn all link it there);
+ * Vite does not resolve bare package paths inside url().
+ */
+@font-face {
+	font-family: "Geist Mono Variable";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 900;
+	src: url("../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "Geist Variable";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 900;
+	src: url("../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+}
+
+:root,
+[data-density="compact"] {
+	--density-row: 1.5rem; /* 24px: table and list rows */
+	--density-ctl: 1.5rem; /* buttons, inputs, selects */
+	--density-ctl-sm: 1.25rem;
+	--density-ctl-lg: 1.75rem;
+	--density-pad: 0.375rem; /* horizontal cell padding */
+	--density-gap: 0.25rem;
+	--density-text: 0.75rem; /* 12px */
+	--density-text-mono: 11px; /* integral size for code, kbd, pre, samp */
+}
+
+[data-density="comfortable"] {
+	--density-row: 2rem;
+	--density-ctl: 2rem;
+	--density-ctl-sm: 1.75rem;
+	--density-ctl-lg: 2.25rem;
+	--density-pad: 0.625rem;
+	--density-gap: 0.5rem;
+	--density-text: 0.8125rem;
+	--density-text-mono: 12px;
+}
+
+/*
+ * Surfaces: neutral greys with no tint, near-black in dark mode, one warm accent.
+ * `html:root` outranks the shadcn base tokens so the theme wins wherever it is imported.
+ */
+html:root {
+	--background: #ffffff;
+	--foreground: #0a0a0a;
+	--card: #ffffff;
+	--card-foreground: #0a0a0a;
+	--popover: #ffffff;
+	--popover-foreground: #0a0a0a;
+	--primary: #0a0a0a;
+	--primary-foreground: #fafafa;
+	--secondary: #f4f4f4;
+	--secondary-foreground: #0a0a0a;
+	--muted: #f2f2f2;
+	--muted-foreground: #6b6b6b;
+	--accent: #f0f0f0;
+	--accent-foreground: #0a0a0a;
+	--border: #e8e8e8;
+	--input: #dcdcdc;
+	--ring: lab(65 50 53 / 60%);
+
+	--brand: lab(65 50 53);
+	--brand-foreground: #ffffff;
+	/* Colour only for meaning. Everything else is foreground or muted. */
+	--ok: oklch(0.56 0.13 155);
+	--warn: oklch(0.68 0.15 70);
+	--fail: oklch(0.577 0.215 27.3);
+	--info: oklch(0.55 0.14 255);
+	--line: #ebebeb;
+	--line-strong: #d6d6d6;
+	--selection: rgb(10 10 10 / 5%);
+}
+
+html.dark {
+	--background: #080808;
+	--foreground: #ededed;
+	--card: #0e0e0e;
+	--card-foreground: #ededed;
+	--popover: #0e0e0e;
+	--popover-foreground: #ededed;
+	--primary: #ededed;
+	--primary-foreground: #080808;
+	--secondary: #1a1a1a;
+	--secondary-foreground: #ededed;
+	--muted: #161616;
+	--muted-foreground: #8f8f8f;
+	--accent: #1c1c1c;
+	--accent-foreground: #ededed;
+	--border: #1e1e1e;
+	--input: #333333;
+	--ring: lab(65 50 53 / 60%);
+
+	--brand: lab(65 50 53);
+	--brand-foreground: #ffffff;
+	--ok: oklch(0.72 0.14 155);
+	--warn: oklch(0.8 0.14 75);
+	--fail: oklch(0.7 0.18 25);
+	--info: oklch(0.72 0.13 255);
+	--line: #1c1c1c;
+	--line-strong: #2e2e2e;
+	--selection: rgb(255 255 255 / 6%);
+}
+
+/*
+ * Categorical series in fixed order (validated: adjacent CVD ΔE ≥ 10 in both modes).
+ * `html:root` outranks the shadcn base tokens, which are greyscale.
+ */
+html:root {
+	--chart-1: #257de0;
+	--chart-2: #f47230;
+	--chart-3: #00b894;
+	--chart-4: #f2a600;
+	--chart-5: #ee7fac;
+}
+
+html.dark {
+	--chart-1: #338ced;
+	--chart-2: #e76624;
+	--chart-3: #00a888;
+	--chart-4: #d28e05;
+	--chart-5: #e24d8b;
+}
+
+@theme inline {
+	--font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+	--spacing-row: var(--density-row);
+	--spacing-ctl: var(--density-ctl);
+	--spacing-ctl-sm: var(--density-ctl-sm);
+	--spacing-ctl-lg: var(--density-ctl-lg);
+	--spacing-pad: var(--density-pad);
+	--spacing-gap: var(--density-gap);
+	--text-dense: var(--density-text);
+
+	--color-ok: var(--ok);
+	--color-warn: var(--warn);
+	--color-fail: var(--fail);
+	--color-info: var(--info);
+	--color-line: var(--line);
+	--color-line-strong: var(--line-strong);
+	--color-selection: var(--selection);
+	--color-brand: var(--brand);
+	--color-brand-foreground: var(--brand-foreground);
+}
+
+/* Section label: small mono caps, the way headings read in a console. */
+@utility caption {
+	font-family: var(--font-mono);
+	font-size: 0.6875rem;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--muted-foreground);
+}
+
+/* The selected row: a faint fill and a 2px accent edge. */
+@utility selected {
+	background-color: var(--selection);
+	box-shadow: inset 2px 0 0 var(--brand);
+}
+
+@layer base {
+	body {
+		font-size: var(--density-text);
+		letter-spacing: -0.005em;
+		line-height: 1.45;
+		font-variant-numeric: tabular-nums;
+		-webkit-font-smoothing: antialiased;
+	}
+	.font-mono {
+		font-variant-ligatures: none;
+	}
+	code,
+	kbd,
+	pre,
+	samp {
+		font-family: var(--font-mono);
+		font-size: var(--density-text-mono);
+		font-variant-ligatures: none;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0;
+	}
+}

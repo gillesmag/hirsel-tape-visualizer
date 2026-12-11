@@ -1,0 +1,114 @@
+compute        100 plain                            2.59 ms        298,701 ins    15200 KiB tape          0 sites          0
+compute        100 main, capture off                2.91 ms        380,486 ins    15200 KiB tape          0 sites          0
+compute        100 hooked, capture off              3.08 ms        380,338 ins    15200 KiB tape          0 sites          0
+compute        100 main, recording                  8.04 ms     20,201,835 ins    15200 KiB tape        300 sites          0
+compute        100 hooked, recording               13.08 ms     20,211,182 ins    15200 KiB tape        300 sites          0
+compute        100 hooked, recording + sites       13.07 ms     20,212,906 ins    15200 KiB tape        300 sites          0
+compute       1000 plain                            2.96 ms        334,895 ins    15200 KiB tape          0 sites          0
+compute       1000 main, capture off                2.81 ms        416,507 ins    15200 KiB tape          0 sites          0
+compute       1000 hooked, capture off              2.86 ms        416,563 ins    15200 KiB tape          0 sites          0
+compute       1000 main, recording                 15.94 ms     20,238,004 ins    15200 KiB tape        302 sites          0
+compute       1000 hooked, recording                8.03 ms     20,247,476 ins    15200 KiB tape        302 sites          0
+compute       1000 hooked, recording + sites        7.67 ms     20,249,064 ins    15200 KiB tape        302 sites          0
+compute      10000 plain                            3.02 ms        695,070 ins    15200 KiB tape          0 sites          0
+compute      10000 main, capture off                3.37 ms        776,704 ins    15200 KiB tape          0 sites          0
+compute      10000 hooked, capture off              3.01 ms        776,774 ins    15200 KiB tape          0 sites          0
+compute      10000 main, recording                  8.01 ms     20,598,131 ins    15200 KiB tape        304 sites          0
+compute      10000 hooked, recording                8.19 ms     20,608,047 ins    15200 KiB tape        304 sites          0
+compute      10000 hooked, recording + sites       13.75 ms     20,609,221 ins    15200 KiB tape        304 sites          0
+compute     100000 plain                            4.49 ms      4,295,259 ins    15200 KiB tape          0 sites          0
+compute     100000 main, capture off                4.92 ms      4,376,895 ins    15200 KiB tape          0 sites          0
+compute     100000 hooked, capture off              6.49 ms      4,376,894 ins    15200 KiB tape          0 sites          0
+compute     100000 main, recording                  9.44 ms     24,198,396 ins    15200 KiB tape        306 sites          0
+compute     100000 hooked, recording                9.97 ms     24,208,043 ins    15200 KiB tape        306 sites          0
+compute     100000 hooked, recording + sites       16.00 ms     24,209,546 ins    15200 KiB tape        306 sites          0
+compute    1000000 plain                           13.73 ms     40,295,480 ins    15200 KiB tape          0 sites          0
+compute    1000000 main, capture off               14.07 ms     40,377,429 ins    15200 KiB tape          0 sites          0
+compute    1000000 hooked, capture off             14.03 ms     40,377,133 ins    15200 KiB tape          0 sites          0
+compute    1000000 main, recording                 20.55 ms     60,198,790 ins    15200 KiB tape        308 sites          0
+compute    1000000 hooked, recording               20.28 ms     60,208,566 ins    15200 KiB tape        308 sites          0
+compute    1000000 hooked, recording + sites       20.29 ms     60,209,900 ins    15200 KiB tape        308 sites          0
+clock          100 plain                            2.66 ms        323,767 ins    15200 KiB tape          0 sites          0
+clock          100 main, capture off                2.43 ms        407,081 ins    15200 KiB tape          0 sites          0
+clock          100 hooked, capture off              2.46 ms        406,772 ins    15200 KiB tape          0 sites          0
+clock          100 main, recording                 14.21 ms     20,456,242 ins    15200 KiB tape       1002 sites          0
+clock          100 hooked, recording               14.26 ms     20,467,693 ins    15200 KiB tape       1002 sites          0
+clock          100 hooked, recording + sites        8.08 ms     20,914,361 ins    15200 KiB tape       1003 sites       3502
+clock         1000 plain                            2.91 ms        585,883 ins    15200 KiB tape          0 sites          0
+clock         1000 main, capture off                2.89 ms        680,817 ins    15200 KiB tape          0 sites          0
+clock         1000 hooked, capture off              3.23 ms        680,834 ins    15200 KiB tape          0 sites          0
+clock         1000 main, recording                  8.23 ms     22,769,572 ins    15200 KiB tape       7304 sites          0
+clock         1000 hooked, recording                8.49 ms     22,797,937 ins    15200 KiB tape       7305 sites          0
+clock         1000 hooked, recording + sites       21.56 ms     27,361,352 ins    15200 KiB tape       7323 sites      35908
+clock        10000 plain                            1.94 ms      3,205,123 ins    15200 KiB tape          0 sites          0
+clock        10000 main, capture off                4.71 ms      3,416,733 ins    15200 KiB tape          0 sites          0
+clock        10000 hooked, capture off              4.28 ms      3,416,822 ins    15200 KiB tape          0 sites          0
+clock        10000 main, recording                 12.69 ms     45,899,632 ins    15200 KiB tape      70342 sites          0
+clock        10000 hooked, recording               12.76 ms     46,059,654 ins    15200 KiB tape      70341 sites          0
+clock        10000 hooked, recording + sites       34.60 ms     91,871,579 ins    15200 KiB tape      70369 sites     368914
+clock       100000 plain                            7.50 ms     29,395,376 ins    15200 KiB tape          0 sites          0
+clock       100000 main, capture off                7.98 ms     30,777,217 ins    15200 KiB tape          0 sites          0
+clock       100000 hooked, capture off              7.81 ms     30,777,648 ins    15200 KiB tape          0 sites          0
+clock       100000 main, recording                 56.47 ms    277,192,337 ins    15200 KiB tape     700629 sites          0
+clock       100000 hooked, recording               56.35 ms    278,702,540 ins    15200 KiB tape     700633 sites          0
+clock       100000 hooked, recording + sites      273.81 ms    755,675,594 ins    15200 KiB tape     700890 sites    3788920
+clock      1000000 plain                           65.52 ms    291,297,592 ins    15200 KiB tape          0 sites          0
+clock      1000000 main, capture off               67.13 ms    304,378,010 ins    15200 KiB tape          0 sites          0
+clock      1000000 hooked, capture off             67.16 ms    304,378,907 ins    15200 KiB tape          0 sites          0
+clock      1000000 main, recording                483.32 ms  2,590,314,643 ins    15200 KiB tape    7003601 sites          0
+clock      1000000 hooked, recording              501.37 ms  2,605,335,795 ins    15200 KiB tape    7003625 sites          0
+clock      1000000 hooked, recording + sites     2685.26 ms  7,513,615,634 ins    15200 KiB tape    7005294 sites   38888926
+write          100 plain                            2.26 ms        408,962 ins    15200 KiB tape          0 sites          0
+write          100 main, capture off                3.55 ms        489,880 ins    15200 KiB tape          0 sites          0
+write          100 hooked, capture off              2.53 ms        489,843 ins    15200 KiB tape          0 sites          0
+write          100 main, recording                  8.89 ms     20,573,123 ins    15200 KiB tape       1800 sites          0
+write          100 hooked, recording               13.45 ms     20,584,674 ins    15200 KiB tape       1800 sites          0
+write          100 hooked, recording + sites        8.26 ms     21,054,519 ins    15200 KiB tape       1800 sites       3502
+write         1000 plain                            4.35 ms      1,436,031 ins    15200 KiB tape          0 sites          0
+write         1000 main, capture off                5.05 ms      1,510,951 ins    15200 KiB tape          0 sites          0
+write         1000 hooked, capture off              4.74 ms      1,510,932 ins    15200 KiB tape          0 sites          0
+write         1000 main, recording                 10.13 ms     23,939,442 ins    15200 KiB tape      15302 sites          0
+write         1000 hooked, recording                9.23 ms     23,963,936 ins    15200 KiB tape      15302 sites          0
+write         1000 hooked, recording + sites       11.36 ms     28,708,890 ins    15200 KiB tape      15302 sites      35908
+write        10000 plain                           17.97 ms     11,705,208 ins    15200 KiB tape          0 sites          0
+write        10000 main, capture off                7.68 ms     11,716,915 ins    15200 KiB tape          0 sites          0
+write        10000 hooked, capture off              7.56 ms     11,716,890 ins    15200 KiB tape          0 sites          0
+write        10000 main, recording                 22.65 ms     57,602,536 ins    15200 KiB tape     150362 sites          0
+write        10000 hooked, recording               22.01 ms     57,761,569 ins    15200 KiB tape     150362 sites          0
+write        10000 hooked, recording + sites       42.88 ms    105,325,693 ins    15200 KiB tape     150362 sites     368914
+write       100000 plain                           61.88 ms    114,395,431 ins    15200 KiB tape          0 sites          0
+write       100000 main, capture off               63.04 ms    113,777,130 ins    15200 KiB tape          0 sites          0
+write       100000 hooked, capture off             61.87 ms    113,777,052 ins    15200 KiB tape          0 sites          0
+write       100000 main, recording                148.71 ms    394,226,645 ins    15200 KiB tape    1500944 sites          0
+write       100000 hooked, recording              147.54 ms    395,736,567 ins    15200 KiB tape    1500944 sites          0
+write       100000 hooked, recording + sites      354.96 ms    892,956,690 ins    15200 KiB tape    1500944 sites    3788920
+write      1000000 plain                          608.39 ms  1,141,295,913 ins    15200 KiB tape          0 sites          0
+write      1000000 main, capture off              615.26 ms  1,134,377,591 ins    15200 KiB tape          0 sites          0
+write      1000000 hooked, capture off            603.33 ms  1,134,377,530 ins    15200 KiB tape          0 sites          0
+write      1000000 main, recording               1388.46 ms  3,761,173,067 ins    15200 KiB tape   15006920 sites          0
+write      1000000 hooked, recording             1394.71 ms  3,776,183,496 ins    15200 KiB tape   15006920 sites          0
+write      1000000 hooked, recording + sites     3511.92 ms  8,888,795,514 ins    15200 KiB tape   15006920 sites   38888926
+pingpong       100 plain                            3.10 ms        624,830 ins    15200 KiB tape          0 sites          0
+pingpong       100 main, capture off                3.84 ms        740,296 ins    15200 KiB tape          0 sites          0
+pingpong       100 hooked, capture off              2.63 ms        740,409 ins    15200 KiB tape          0 sites          0
+pingpong       100 main, recording                  9.03 ms     20,688,177 ins    15200 KiB tape        906 sites          0
+pingpong       100 hooked, recording               13.54 ms     20,697,742 ins    15200 KiB tape        906 sites          0
+pingpong       100 hooked, recording + sites       13.85 ms     20,699,167 ins    15200 KiB tape        906 sites          0
+pingpong      1000 plain                            3.76 ms      3,418,590 ins    15200 KiB tape          0 sites          0
+pingpong      1000 main, capture off                4.32 ms      3,820,531 ins    15200 KiB tape          0 sites          0
+pingpong      1000 hooked, capture off              2.10 ms      3,820,288 ins    15200 KiB tape          0 sites          0
+pingpong      1000 main, recording                  9.76 ms     24,881,177 ins    15200 KiB tape       6308 sites          0
+pingpong      1000 hooked, recording                8.77 ms     24,890,751 ins    15200 KiB tape       6308 sites          0
+pingpong      1000 hooked, recording + sites        8.65 ms     24,892,629 ins    15200 KiB tape       6308 sites          0
+pingpong     10000 plain                           12.32 ms     31,354,796 ins    15200 KiB tape          0 sites          0
+pingpong     10000 main, capture off                7.74 ms     34,618,770 ins    15200 KiB tape          0 sites          0
+pingpong     10000 hooked, capture off              7.37 ms     34,618,423 ins    15200 KiB tape          0 sites          0
+pingpong     10000 main, recording                 16.87 ms     66,804,722 ins    15200 KiB tape      60310 sites          0
+pingpong     10000 hooked, recording               15.40 ms     66,814,121 ins    15200 KiB tape      60310 sites          0
+pingpong     10000 hooked, recording + sites       15.16 ms     66,815,695 ins    15200 KiB tape      60310 sites          0
+pingpong    100000 plain                           53.59 ms    310,715,085 ins    15200 KiB tape          0 sites          0
+pingpong    100000 main, capture off               64.05 ms    342,598,699 ins    15200 KiB tape          0 sites          0
+pingpong    100000 hooked, capture off             59.53 ms    342,598,946 ins    15200 KiB tape          0 sites          0
+pingpong    100000 main, recording                 92.77 ms    486,075,133 ins    15200 KiB tape     600564 sites          0
+pingpong    100000 hooked, recording               87.54 ms    486,084,715 ins    15200 KiB tape     600564 sites          0
+pingpong    100000 hooked, recording + sites       86.14 ms    486,086,304 ins    15200 KiB tape     600564 sites          0

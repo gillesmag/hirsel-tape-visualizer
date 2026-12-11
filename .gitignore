@@ -1,0 +1,9 @@
+tape-json/target/
+app/node_modules/
+app/.svelte-kit/
+app/build/
+# Built by bench/ (binaries and runtime archives, hundreds of MB).
+bench/bin/
+bench/rt/
+# Generated from fixtures/ by scripts/fixtures.sh.
+app/static/fixtures/

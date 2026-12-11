@@ -1,0 +1,37 @@
+// Tape debugger demo: four local tasks sleep on the clock for different
+// times while the root reads the clock and writes to stdout, so the tape
+// holds TURNs between tasks, WAKEs at deadlines and provider operations.
+type Nap: send {
+    clock: Clock,
+    ns: u64,
+    rounds: u64,
+}
+
+fn nap(take n: Nap) -> u64 waits {
+    let Nap(clock: clock, ns: ns, rounds: rounds) = take n
+    let start = host.mono_ns(clock)
+    for _ in 0u64 .. rounds {
+        std.clock.sleep_ns(clock, ns)
+    }
+    host.mono_ns(clock) - start
+}
+
+pub fn main(tasks: Tasks, out: Stdout, clock: Clock) -> Result[(), Exit] waits {
+    result.unwrap(stdout.write(out, "start\n"))
+    let began = host.wall_ms(clock)
+    let mut naps: List[Task[u64]] = list.with_capacity(4u64)
+    for i in 0u64 .. 4u64 {
+        let n = Nap(clock: clock, ns: (i + 1u64) * 500000u64, rounds: 4u64 - i)
+        list.push(mut naps, task.spawn(tasks, bytes 2048u64, take n, nap))
+    }
+    let mut slept = 0u64
+    for _ in 0u64 .. 4u64 {
+        slept = slept + result.unwrap(task.join(option.unwrap(list.pop(mut naps))))
+        result.unwrap(stdout.write(out, "joined\n"))
+    }
+    if slept == 0u64 || host.wall_ms(clock) < began {
+        return Error(Exit(status: 1))
+    }
+    result.unwrap(stdout.write(out, "done\n"))
+    Ok(())
+}
