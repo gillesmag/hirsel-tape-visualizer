@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Bytes as offset · hex · ascii rows, with named spans coloured so a reader can match
 	// each field of the layout to its bytes.
-	import { cn } from "$lib/utils.js";
+	import { cn } from "#lib/utils.js";
 
 	export type Span = { from: number; to: number; label: string; tone: string };
 

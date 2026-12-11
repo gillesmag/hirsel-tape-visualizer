@@ -1,6 +1,6 @@
 // The JSON `tape-json` prints, and what the debugger derives from it. No UI here.
-import type { SequenceLane, SequenceRow, SequenceTone } from "$lib/components/ui/sequence/index.js";
-import type { TimelineItem, TimelineLane } from "$lib/components/ui/timeline/index.js";
+import type { SequenceLane, SequenceRow, SequenceTone } from "#lib/components/ui/sequence/index.js";
+import type { TimelineItem, TimelineLane } from "#lib/components/ui/timeline/index.js";
 
 export type Shown = { len: number; hex: string; cut: boolean; text: string | null };
 export type Args =

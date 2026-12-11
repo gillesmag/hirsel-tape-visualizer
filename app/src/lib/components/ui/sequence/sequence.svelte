@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn } from "$lib/utils.js";
-	import { VirtualList } from "$lib/components/ui/virtual-list/index.js";
+	import { cn } from "#lib/utils.js";
+	import { VirtualList } from "#lib/components/ui/virtual-list/index.js";
 	import type { SequenceLane, SequenceRow, SequenceTone } from "./types.js";
 
 	type Props = {

@@ -1,7 +1,7 @@
 // A trace read off a tape: spans for units, tasks, library calls, host operations and
 // waits, in the shape OpenTelemetry uses. Everything is derived from the frames, their
 // sites and the clock readings the tape already holds; nothing here is recorded.
-import { argsText, fileName, type Frame, type Site, type Stream, type Tape } from "$lib/tape.js";
+import { argsText, fileName, type Frame, type Site, type Stream, type Tape } from "#lib/tape.js";
 
 export type SpanKind = "unit" | "task" | "call" | "host" | "wait";
 export type Tone = "neutral" | "muted" | "info" | "ok" | "warn" | "fail";

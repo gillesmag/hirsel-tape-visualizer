@@ -1,5 +1,5 @@
 <script lang="ts" generics="T">
-	import { cn } from "$lib/utils.js";
+	import { cn } from "#lib/utils.js";
 	import type { Snippet } from "svelte";
 
 	type Props = {

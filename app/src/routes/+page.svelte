@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import { replaceState } from "$app/navigation";
-	import { TapeDebugger } from "$lib/tape-debugger/index.js";
-	import * as Select from "$lib/components/ui/select/index.js";
-	import { Button } from "$lib/components/ui/button/index.js";
-	import { Empty } from "$lib/components/ui/empty/index.js";
-	import { decodeFile, loadFixture, type Tape } from "$lib/tape.js";
+	import { goto } from "$app/navigation";
+	import { TapeDebugger } from "#lib/tape-debugger/index.js";
+	import * as Select from "#lib/components/ui/select/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
+	import { Empty } from "#lib/components/ui/empty/index.js";
+	import { decodeFile, loadFixture, type Tape } from "#lib/tape.js";
 
 	let fixtures = $state<string[]>([]);
 	let name = $state("");
@@ -22,7 +22,7 @@
 			name = f;
 			if (new URLSearchParams(location.search).get("f") !== f) {
 				initial = {};
-				replaceState(`?f=${encodeURIComponent(f)}`, {});
+				goto(`?f=${encodeURIComponent(f)}`, { shallow: true, replace: true });
 			}
 		} catch (e) {
 			problem = (e as Error).message;
@@ -35,7 +35,7 @@
 			initial = {};
 			tape = await decodeFile(file);
 			name = "";
-			replaceState(location.pathname, {});
+			goto(location.pathname, { shallow: true, replace: true });
 		} catch (e) {
 			problem = (e as Error).message;
 		}
@@ -44,10 +44,20 @@
 	onMount(async () => {
 		fixtures = await (await fetch("/fixtures/index.json")).json();
 		const q = new URLSearchParams(location.search);
-		const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined);
-		initial = { at: num("at"), view: q.get("view") ?? undefined, block: num("block"), stream: num("stream") };
+		const num = (k: string) => q.has(k) ? Number(q.get(k)) : undefined;
+
+		initial = {
+			at: num("at"),
+			view: q.get("view") ?? undefined,
+			block: num("block"),
+			stream: num("stream")
+		};
+
 		const want = q.get("f");
-		await open(want && fixtures.includes(want) ? want : (fixtures.find((f) => f === "tasks-demo") ?? fixtures[0]));
+
+		await open(want && fixtures.includes(want)
+			? want
+			: fixtures.find((f) => f === "tasks-demo") ?? fixtures[0]);
 	});
 </script>
 
@@ -61,7 +71,7 @@
 		e.preventDefault();
 		dragging = true;
 	}}
-	ondragleave={() => (dragging = false)}
+	ondragleave={() => dragging = false}
 	ondrop={(e) => {
 		e.preventDefault();
 		dragging = false;
@@ -92,7 +102,7 @@
 	{/snippet}
 
 	{#if tape}
-		<TapeDebugger {tape} start={picker} {initial} />
+		<TapeDebugger tape={tape} start={picker} initial={initial} />
 	{:else}
 		<Empty title={problem ? "The tape could not be read" : "Reading the tape"} description={problem ?? ""} />
 	{/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// One source file with the frames bound to it: a gutter count of the frames each line
 	// made, the current frame's line marked, and a click on a line choosing its frames.
-	import { cn } from "$lib/utils.js";
+	import { cn } from "#lib/utils.js";
 	import { tick } from "svelte";
 
 	type Props = {

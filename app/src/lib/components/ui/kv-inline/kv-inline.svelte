@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from "$lib/utils.js";
+	import { cn } from "#lib/utils.js";
 
 	type Item = { label?: string; value: string | number; mono?: boolean; class?: string };
 	type Props = { items: Item[]; class?: string };

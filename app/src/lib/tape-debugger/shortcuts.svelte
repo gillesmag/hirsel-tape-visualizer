@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Every key and gesture the debugger answers to, by where it works. `?` opens it.
-	import * as Dialog from "$lib/components/ui/dialog/index.js";
+	import * as Dialog from "#lib/components/ui/dialog/index.js";
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 

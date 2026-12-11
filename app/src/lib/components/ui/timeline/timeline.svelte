@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from "$lib/utils.js";
+	import { cn } from "#lib/utils.js";
 	import { scaleLinear } from "d3-scale";
 	import type { TimelineItem, TimelineLane, TimelineTone } from "./types.js";
 

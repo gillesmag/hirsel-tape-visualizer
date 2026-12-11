@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { PropertyGrid, Property } from "$lib/components/ui/property-grid/index.js";
-	import { Status } from "$lib/components/ui/status/index.js";
-	import { Panel } from "$lib/components/ui/panel/index.js";
+	import { PropertyGrid, Property } from "#lib/components/ui/property-grid/index.js";
+	import { Status } from "#lib/components/ui/status/index.js";
+	import { Panel } from "#lib/components/ui/panel/index.js";
 	import HexView from "./hex-view.svelte";
 	import { blockSpans } from "./layout.js";
-	import { BLOCK_CHECK, BLOCK_HEAD, blockFlags, type Block, type Tape } from "$lib/tape.js";
+	import { BLOCK_CHECK, BLOCK_HEAD, blockFlags, type Block, type Tape } from "#lib/tape.js";
 
 	type Props = { block: Block; tape: Tape };
 	let { block, tape }: Props = $props();

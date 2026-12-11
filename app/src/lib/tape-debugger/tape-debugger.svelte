@@ -1,18 +1,18 @@
 <script lang="ts">
 	// Look inside one Hirsel tape: the file's blocks, each unit's stream of frames, the
 	// schedule those frames imply, and the bytes of any frame or block.
-	import * as Resizable from "$lib/components/ui/resizable/index.js";
-	import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
-	import { Panel } from "$lib/components/ui/panel/index.js";
-	import { DataTable, type Column } from "$lib/components/ui/data-table/index.js";
-	import { Sequence, SequenceMinimap } from "$lib/components/ui/sequence/index.js";
-	import { Timeline } from "$lib/components/ui/timeline/index.js";
-	import { KvInline } from "$lib/components/ui/kv-inline/index.js";
-	import { Hash } from "$lib/components/ui/hash/index.js";
-	import { Status } from "$lib/components/ui/status/index.js";
-	import { Empty } from "$lib/components/ui/empty/index.js";
-	import { PropertyGrid, Property } from "$lib/components/ui/property-grid/index.js";
-	import { cn } from "$lib/utils.js";
+	import * as Resizable from "#lib/components/ui/resizable/index.js";
+	import * as ToggleGroup from "#lib/components/ui/toggle-group/index.js";
+	import { Panel } from "#lib/components/ui/panel/index.js";
+	import { DataTable, type Column } from "#lib/components/ui/data-table/index.js";
+	import { Sequence, SequenceMinimap } from "#lib/components/ui/sequence/index.js";
+	import { Timeline } from "#lib/components/ui/timeline/index.js";
+	import { KvInline } from "#lib/components/ui/kv-inline/index.js";
+	import { Hash } from "#lib/components/ui/hash/index.js";
+	import { Status } from "#lib/components/ui/status/index.js";
+	import { Empty } from "#lib/components/ui/empty/index.js";
+	import { PropertyGrid, Property } from "#lib/components/ui/property-grid/index.js";
+	import { cn } from "#lib/utils.js";
 	import type { Snippet } from "svelte";
 	import BlockMap from "./block-map.svelte";
 	import BlockDetail from "./block-detail.svelte";
@@ -22,7 +22,7 @@
 	import TraceTracks from "./trace-tracks.svelte";
 	import SpanDetail from "./span-detail.svelte";
 	import Shortcuts from "./shortcuts.svelte";
-	import { buildTrace, toOtlp, tracksOf, type Span } from "$lib/trace.js";
+	import { buildTrace, toOtlp, tracksOf, type Span } from "#lib/trace.js";
 	import {
 		KINDS,
 		KIND_HELP,
@@ -40,7 +40,7 @@
 		type Frame,
 		type Kind,
 		type Tape,
-	} from "$lib/tape.js";
+	} from "#lib/tape.js";
 
 	type Props = {
 		tape: Tape;

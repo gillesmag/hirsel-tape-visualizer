@@ -1,7 +1,7 @@
 // Field spans of a frame's or a block head's bytes, for the hex view. Field order follows
 // the frame decoder in crates/hirsel-tape-format/src/frames.rs; only the fields whose
 // layout is fixed by the kind are split out, the rest is one span.
-import type { Block, Frame } from "$lib/tape.js";
+import type { Block, Frame } from "#lib/tape.js";
 import type { Span } from "./hex-view.svelte";
 
 const C = {

@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
-	import { cn } from "$lib/utils.js";
-	import { VirtualList } from "$lib/components/ui/virtual-list/index.js";
+	import { cn } from "#lib/utils.js";
+	import { VirtualList } from "#lib/components/ui/virtual-list/index.js";
 	import type { Column, Sort } from "./types.js";
 
 	type Key = string | number;

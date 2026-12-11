@@ -1,8 +1,8 @@
 <script lang="ts">
 	// The file as it lies on disk: one segment per block, sized by bytes and coloured by
 	// stream, so interleaving, header blocks, END blocks and damage are visible at a glance.
-	import { cn } from "$lib/utils.js";
-	import { BLOCK_CHECK, BLOCK_HEAD, blockFlags, streamColor, type Tape } from "$lib/tape.js";
+	import { cn } from "#lib/utils.js";
+	import { BLOCK_CHECK, BLOCK_HEAD, blockFlags, streamColor, type Tape } from "#lib/tape.js";
 
 	type Props = { tape: Tape; selected: number | null; onselect: (b: number) => void };
 	let { tape, selected, onselect }: Props = $props();

@@ -1,9 +1,9 @@
 <script lang="ts">
 	// A waterfall of the spans read off the tape: one row per span, indented by depth, with
 	// its bar on the run's time axis (the monotonic clock, or frame positions without one).
-	import { VirtualList } from "$lib/components/ui/virtual-list/index.js";
-	import { cn } from "$lib/utils.js";
-	import { flatten, formatDuration, type Span, type Trace } from "$lib/trace.js";
+	import { VirtualList } from "#lib/components/ui/virtual-list/index.js";
+	import { cn } from "#lib/utils.js";
+	import { flatten, formatDuration, type Span, type Trace } from "#lib/trace.js";
 
 	type Props = {
 		trace: Trace;

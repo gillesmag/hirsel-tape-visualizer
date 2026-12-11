@@ -4,8 +4,8 @@
 	// on a canvas. Ctrl/cmd + wheel or W/S zoom, sideways scroll, drag or A/D pan, a click
 	// selects a slice and a double-click fits it.
 	import { untrack } from "svelte";
-	import { cn } from "$lib/utils.js";
-	import { formatDuration, frameTime, type Group, type Slice, type Span, type Trace, type Track } from "$lib/trace.js";
+	import { cn } from "#lib/utils.js";
+	import { formatDuration, frameTime, type Group, type Slice, type Span, type Trace, type Track } from "#lib/trace.js";
 
 	type Props = {
 		trace: Trace;

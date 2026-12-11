@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { PropertyGrid, Property } from "$lib/components/ui/property-grid/index.js";
-	import { JsonTree } from "$lib/components/ui/json-tree/index.js";
-	import { Status } from "$lib/components/ui/status/index.js";
-	import { Panel } from "$lib/components/ui/panel/index.js";
+	import { PropertyGrid, Property } from "#lib/components/ui/property-grid/index.js";
+	import { JsonTree } from "#lib/components/ui/json-tree/index.js";
+	import { Status } from "#lib/components/ui/status/index.js";
+	import { Panel } from "#lib/components/ui/panel/index.js";
 	import HexView from "./hex-view.svelte";
 	import { frameSpans } from "./layout.js";
-	import { BLOCK_HEAD, KIND_HELP, argsText, headBits, summary, frameTone, type Block, type Frame, type Stream } from "$lib/tape.js";
+	import { BLOCK_HEAD, KIND_HELP, argsText, headBits, summary, frameTone, type Block, type Frame, type Stream } from "#lib/tape.js";
 
 	type Props = { frame: Frame; stream: Stream; blocks: Block[]; onblock?: (b: number) => void };
 	let { frame, stream, blocks, onblock }: Props = $props();

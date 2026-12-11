@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { PropertyGrid, Property } from "$lib/components/ui/property-grid/index.js";
-	import { formatDuration, type Span } from "$lib/trace.js";
+	import { PropertyGrid, Property } from "#lib/components/ui/property-grid/index.js";
+	import { formatDuration, type Span } from "#lib/trace.js";
 
 	type Props = { span: Span; clocked: boolean };
 	let { span, clocked }: Props = $props();

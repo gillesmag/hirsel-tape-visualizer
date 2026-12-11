@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from "$lib/utils.js";
+	import { cn } from "#lib/utils.js";
 	import JsonNode from "./json-node.svelte";
 	import { diffJson, formatPath, getPath, preview, type Change, type Path } from "./diff.js";
 
