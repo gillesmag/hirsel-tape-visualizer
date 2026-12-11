@@ -3,6 +3,7 @@
 	// window on screen, a time ruler, and one track per task with its spans stacked by depth
 	// on a canvas. Ctrl/cmd + wheel or W/S zoom, sideways scroll, drag or A/D pan, a click
 	// selects a slice and a double-click fits it.
+	import { untrack } from "svelte";
 	import { cn } from "$lib/utils.js";
 	import { formatDuration, frameTime, type Group, type Slice, type Span, type Trace, type Track } from "$lib/trace.js";
 
@@ -148,11 +149,26 @@
 	const cursorT = $derived(frameTime(trace, stream, at));
 	const allTracks = $derived(groups.flatMap((g) => g.tracks));
 
-	// Keep the selected frame on screen while stepping through frames.
+	// Bring the selected frame on screen when the selection moves (stepping with j/k). Only
+	// a new selection does this: panning or zooming away from it must not pull the view back.
+	/** Set when the selection came from a click in the tracks: it is already on screen. */
+	let pickedHere = false;
+	function pickSlice(s: Span) {
+		pickedHere = true;
+		onselect(s);
+		// A click on the frame already selected moves nothing; do not swallow the next step.
+		setTimeout(() => (pickedHere = false), 0);
+	}
 	$effect(() => {
 		const t = cursorT;
-		if (t === null || !win) return;
-		if (t < win.from || t > win.to) setWindow(t - (win.to - win.from) / 2, win.to - win.from);
+		untrack(() => {
+			if (pickedHere) {
+				pickedHere = false;
+				return;
+			}
+			if (t === null || !win) return;
+			if (t < win.from || t > win.to) setWindow(t - (win.to - win.from) / 2, win.to - win.from);
+		});
 	});
 
 	// ---- overview: each track's running time over the whole run, and the brush --------
@@ -410,7 +426,7 @@
 		if (drag && !drag.moved) {
 			const r = el.getBoundingClientRect();
 			const s = hit(e.clientX - r.left, e.clientY - r.top);
-			if (s) onselect(s);
+			if (s) pickSlice(s);
 		}
 		drag = null;
 	}
@@ -479,6 +495,7 @@
 	bind:this={scroller}
 	class={cn("relative min-h-0 overflow-y-auto overflow-x-hidden", className)}
 	role="presentation"
+	data-window="{from},{from + span}"
 	onscroll={(e) => (scrollTop = (e.currentTarget as HTMLElement).scrollTop)}
 	onpointerenter={() => (inside = true)}
 	onpointerleave={() => ((inside = false), (hover = null))}
@@ -542,7 +559,7 @@
 					style:height="{r.h}px"
 					style:width="{LABEL}px"
 				>
-					<button type="button" class="truncate text-left font-mono hover:underline" onclick={() => onselect(r.track.span)} title="Select the task's span">{r.track.name}</button>
+					<button type="button" class="truncate text-left font-mono hover:underline" onclick={() => pickSlice(r.track.span)} title="Select the task's span">{r.track.name}</button>
 					<span class="text-[11px] text-muted-foreground">task {r.track.task} · {turns(r.track)} turns</span>
 				</div>
 			{/if}
