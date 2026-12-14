@@ -7,3 +7,5 @@ bench/bin/
 bench/rt/
 # Generated from fixtures/ by scripts/fixtures.sh.
 app/static/fixtures/
+# Tapes being recorded for the live view (LIVE_DIR).
+/live/

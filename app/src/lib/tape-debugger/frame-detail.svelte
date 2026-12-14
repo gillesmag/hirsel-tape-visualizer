@@ -3,7 +3,7 @@
 	import { JsonTree } from "#lib/components/ui/json-tree/index.js";
 	import { Status } from "#lib/components/ui/status/index.js";
 	import { Panel } from "#lib/components/ui/panel/index.js";
-	import HexView from "./hex-view.svelte";
+	import { HexView } from "#lib/components/ui/hex-view/index.js";
 	import { frameSpans } from "./layout.js";
 	import { BLOCK_HEAD, KIND_HELP, argsText, headBits, summary, frameTone, type Block, type Frame, type Stream } from "#lib/tape.js";
 

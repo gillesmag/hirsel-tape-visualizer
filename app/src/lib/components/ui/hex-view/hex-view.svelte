@@ -2,15 +2,14 @@
 	// Bytes as offset · hex · ascii rows, with named spans coloured so a reader can match
 	// each field of the layout to its bytes.
 	import { cn } from "#lib/utils.js";
-
-	export type Span = { from: number; to: number; label: string; tone: string };
+	import type { HexSpan } from "./types.js";
 
 	type Props = {
 		/** Lowercase hex, two characters a byte. */
 		hex: string;
 		/** File offset of the first byte, shown in the offset column. */
 		base?: number;
-		spans?: Span[];
+		spans?: HexSpan[];
 		/** Bytes after these are not shown; the view says how many more there are. */
 		total?: number;
 		class?: string;
@@ -20,7 +19,7 @@
 	const bytes = $derived(Array.from({ length: hex.length / 2 }, (_, i) => parseInt(hex.slice(i * 2, i * 2 + 2), 16)));
 	const rows = $derived(Array.from({ length: Math.ceil(bytes.length / 16) }, (_, r) => r * 16));
 	const spanOf = (i: number) => spans.find((s) => i >= s.from && i < s.to);
-	let hover = $state<Span | null>(null);
+	let hover = $state<HexSpan | null>(null);
 	const ascii = (b: number) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : "·");
 </script>
 

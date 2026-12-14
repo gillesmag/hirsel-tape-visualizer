@@ -2,6 +2,9 @@
 // waits, in the shape OpenTelemetry uses. Everything is derived from the frames, their
 // sites and the clock readings the tape already holds; nothing here is recorded.
 import { argsText, fileName, type Frame, type Site, type Stream, type Tape } from "#lib/tape.js";
+import type { TraceGroup, TraceSlice } from "#lib/components/ui/trace-tracks/index.js";
+import type { WaterfallSpan } from "#lib/components/ui/waterfall/index.js";
+import { formatDuration as formatTime } from "#lib/components/ui/time-window/index.js";
 
 export type SpanKind = "unit" | "task" | "call" | "host" | "wait";
 export type Tone = "neutral" | "muted" | "info" | "ok" | "warn" | "fail";
@@ -140,8 +143,10 @@ function qualified(path: string, fn: string): string {
 
 const KIND_CODE: Record<SpanKind, number> = { unit: 1, task: 2, call: 3, host: 4, wait: 5 };
 
+/** 16 hex digits: the stream in the top 16 bits, kind and index in the next 8, the position in the low 40. */
 function spanId(stream: number, kind: SpanKind, at: number, n = 0): string {
-	return ((BigInt(stream) << 48n) | (BigInt(KIND_CODE[kind] * 16 + n) << 40n) | BigInt(at)).toString(16).padStart(16, "0");
+	const hex = (v: number, digits: number) => v.toString(16).padStart(digits, "0");
+	return hex(stream, 4) + hex(KIND_CODE[kind] * 16 + n, 2) + hex(at, 10);
 }
 
 function make(p: Omit<Span, "id" | "children" | "frames"> & { frames?: number[]; n?: number }): Span {
@@ -344,7 +349,8 @@ function taskChildren(own: Frame[], task: Span, stream: number, time: (at: numbe
 				if (blocked) {
 					// The operation parked the task and is recorded when it completes: it spans the wait.
 					const w = blocked.span;
-					const i = blocked.in.indexOf(w);
+					// The wait is (nearly always) the last span there: search from the end.
+					const i = blocked.in.lastIndexOf(w);
 					if (i >= 0) blocked.in.splice(i, 1);
 					op.first = w.first;
 					op.t0 = w.t0;
@@ -454,23 +460,8 @@ function buildPositional(tape: Tape): Trace {
 	};
 }
 
-/** Depth-first rows, skipping the children of collapsed spans. */
-export function flatten(roots: Span[], collapsed: Set<string>): { span: Span; depth: number }[] {
-	const out: { span: Span; depth: number }[] = [];
-	const walk = (s: Span, depth: number) => {
-		out.push({ span: s, depth });
-		if (!collapsed.has(s.id)) for (const c of s.children) walk(c, depth + 1);
-	};
-	roots.forEach((r) => walk(r, 0));
-	return out;
-}
-
 export function formatDuration(ns: number, clocked: boolean): string {
-	if (!clocked) return `${Math.round(ns)} fr`;
-	if (ns < 1e3) return `${Math.round(ns)} ns`;
-	if (ns < 1e6) return `${(ns / 1e3).toFixed(ns < 1e4 ? 1 : 0)} µs`;
-	if (ns < 1e9) return `${(ns / 1e6).toFixed(ns < 1e7 ? 2 : 1)} ms`;
-	return `${(ns / 1e9).toFixed(2)} s`;
+	return clocked ? formatTime(ns, "ns") : formatTime(ns, "count", "fr");
 }
 
 /** The trace as OTLP/JSON (opentelemetry-proto ExportTraceServiceRequest). */
@@ -582,3 +573,94 @@ export function tracksOf(trace: Trace, tape: Tape): Group[] {
 
 /** The time of a frame, or null when the trace does not hold it. */
 export const frameTime = (trace: Trace, stream: number, at: number | null) => (at === null ? null : (trace.times.get(stream)?.get(at) ?? null));
+
+// ---- the registry trace views ---------------------------------------------------------
+
+const KIND_COLOR: Record<SpanKind, string> = {
+	unit: "var(--chart-1)",
+	task: "var(--chart-2)",
+	call: "var(--chart-3)",
+	host: "var(--chart-4)",
+	wait: "",
+};
+
+/** Hover lines for a span: its frames, then its attributes. */
+const detailOf = (s: Span) => [`frames @${s.first}${s.last !== s.first ? `..@${s.last}` : ""}`, ...s.attrs.map(([k, v]) => `${k}: ${v}`)];
+
+function sliceOf(s: Span): TraceSlice {
+	return {
+		id: s.id,
+		name: s.name,
+		t0: s.t0,
+		t1: s.t1,
+		kind: s.kind,
+		style: s.kind === "host" ? "strong" : s.kind === "wait" ? "wait" : "fill",
+		tone: s.tone === "fail" ? "fail" : undefined,
+		detail: detailOf(s),
+	};
+}
+
+/** Groups for TraceTracks: a group per unit, a track per task. */
+export function traceGroups(groups: Group[], clocked: boolean): TraceGroup[] {
+	return groups.map((g) => ({
+		id: String(g.stream),
+		name: g.name,
+		caption: `${g.tracks.length} tasks · ${formatDuration(g.span.t1 - g.span.t0, clocked)}`,
+		tracks: g.tracks.map((t) => ({
+			id: t.id,
+			name: t.name,
+			caption: `task ${t.task} · ${t.running.length} turns`,
+			rows: t.rows.map((row) => row.map((sl) => sliceOf(sl.span))),
+			running: t.running,
+			slice: sliceOf(t.span),
+		})),
+	}));
+}
+
+/** The span tree for Waterfall. */
+export function waterfallOf(roots: Span[]): WaterfallSpan[] {
+	const walk = (s: Span): WaterfallSpan => ({
+		id: s.id,
+		name: s.name,
+		t0: s.t0,
+		t1: s.t1,
+		kind: s.kind,
+		color: KIND_COLOR[s.kind],
+		style: s.kind === "wait" ? "wait" : "fill",
+		tone: s.tone,
+		detail: detailOf(s),
+		children: s.children.map(walk),
+	});
+	return roots.map(walk);
+}
+
+/** Every span by id. */
+export function spansById(roots: Span[]): Map<string, Span> {
+	const out = new Map<string, Span>();
+	const walk = (s: Span) => {
+		out.set(s.id, s);
+		s.children.forEach(walk);
+	};
+	roots.forEach(walk);
+	return out;
+}
+
+/** Whether a span covers frame `at` of `stream`. Units and tasks cover every frame in their range. */
+export const holdsFrame = (s: Span, stream: number, at: number | null) =>
+	at !== null && s.stream === stream && (s.kind === "unit" || s.kind === "task" ? at >= s.first && at <= s.last && s.frames.includes(at) : s.frames.includes(at));
+
+/** The time of the deepest span holding the frame: its start if the frame opens it, else its end. */
+export function spanCursor(roots: Span[], stream: number, at: number | null): number | null {
+	if (at === null) return null;
+	let best: { span: Span; depth: number } | null = null;
+	const walk = (s: Span, depth: number) => {
+		if (s.stream !== stream) return;
+		if (holdsFrame(s, stream, at) && (!best || depth > best.depth)) best = { span: s, depth };
+		if (at < s.first || at > s.last) return;
+		for (const c of s.children) walk(c, depth + 1);
+	};
+	roots.forEach((r) => walk(r, 0));
+	const b = best as { span: Span; depth: number } | null;
+	if (!b) return null;
+	return b.span.first === at ? b.span.t0 : b.span.t1;
+}

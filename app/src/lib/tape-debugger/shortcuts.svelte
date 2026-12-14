@@ -1,10 +1,10 @@
 <script lang="ts">
 	// Every key and gesture the debugger answers to, by where it works. `?` opens it.
-	import * as Dialog from "#lib/components/ui/dialog/index.js";
+	import { ShortcutSheet, type ShortcutGroup } from "#lib/components/ui/shortcut-sheet/index.js";
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
-	const GROUPS: { title: string; items: [string, string][] }[] = [
+	const GROUPS: ShortcutGroup[] = [
 		{
 			title: "Frames",
 			items: [
@@ -45,6 +45,7 @@
 			title: "Trace · move",
 			items: [
 				["A / D", "pan left / right"],
+				["End", "to the end of the run; a live tape's window then follows the end"],
 				["drag, sideways scroll", "pan"],
 				["wheel", "scroll through the tracks"],
 				["drag on the overview", "pick a window; drag the brush to move it"],
@@ -66,24 +67,4 @@
 	];
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-2xl">
-		<Dialog.Header>
-			<Dialog.Title>Keyboard and mouse</Dialog.Title>
-			<Dialog.Description>W/A/S/D and 0 work while the pointer is over the trace tracks.</Dialog.Description>
-		</Dialog.Header>
-		<div class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-			{#each GROUPS as g (g.title)}
-				<section>
-					<h3 class="caption mb-1">{g.title}</h3>
-					<dl class="grid grid-cols-[minmax(0,auto)_1fr] gap-x-3 gap-y-1">
-						{#each g.items as [k, what] (k)}
-							<dt><kbd class="rounded-sm border border-line px-1 font-mono whitespace-nowrap text-foreground">{k}</kbd></dt>
-							<dd class="text-muted-foreground">{what}</dd>
-						{/each}
-					</dl>
-				</section>
-			{/each}
-		</div>
-	</Dialog.Content>
-</Dialog.Root>
+<ShortcutSheet groups={GROUPS} bind:open description="W/A/S/D and 0 work while the pointer is over the trace tracks." />

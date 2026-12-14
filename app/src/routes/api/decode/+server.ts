@@ -3,10 +3,9 @@ import { error } from "@sveltejs/kit";
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
+import { TAPE_JSON as BIN } from "#lib/server/live.js";
 import type { RequestHandler } from "./$types";
-
-const BIN = process.env.TAPE_JSON ?? resolve("../tape-json/target/release/tape-json");
 
 export const POST: RequestHandler = async ({ request, url }) => {
 	const bytes = new Uint8Array(await request.arrayBuffer());

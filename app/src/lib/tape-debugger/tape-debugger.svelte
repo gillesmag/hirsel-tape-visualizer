@@ -13,16 +13,16 @@
 	import { Empty } from "#lib/components/ui/empty/index.js";
 	import { PropertyGrid, Property } from "#lib/components/ui/property-grid/index.js";
 	import { cn } from "#lib/utils.js";
-	import type { Snippet } from "svelte";
+	import { untrack, type Snippet } from "svelte";
 	import BlockMap from "./block-map.svelte";
 	import BlockDetail from "./block-detail.svelte";
 	import FrameDetail from "./frame-detail.svelte";
 	import SourceView from "./source-view.svelte";
-	import TraceView from "./trace-view.svelte";
-	import TraceTracks from "./trace-tracks.svelte";
+	import { TraceTracks } from "#lib/components/ui/trace-tracks/index.js";
+	import { Waterfall } from "#lib/components/ui/waterfall/index.js";
 	import SpanDetail from "./span-detail.svelte";
 	import Shortcuts from "./shortcuts.svelte";
-	import { buildTrace, toOtlp, tracksOf, type Span } from "#lib/trace.js";
+	import { buildTrace, frameTime, holdsFrame, spanCursor, spansById, toOtlp, traceGroups, tracksOf, waterfallOf, type Span } from "#lib/trace.js";
 	import {
 		KINDS,
 		KIND_HELP,
@@ -62,11 +62,17 @@
 	let find = $state("");
 	let inView = $state<{ first: number; last: number } | null>(null);
 	let sequence = $state<ReturnType<typeof Sequence> | null>(null);
-	let traceView = $state<ReturnType<typeof TraceView> | null>(null);
+	let traceView = $state<ReturnType<typeof Waterfall> | null>(null);
+
+	/** Which tape this is. A live tape arrives as a new object on every update with the same identity. */
+	const identity = $derived(`${tape.file.name ?? ""}|${tape.header?.tapeId ?? ""}`);
 
 	// A new tape starts at its root stream with nothing selected.
 	$effect(() => {
-		void tape;
+		void identity;
+		untrack(() => reset());
+	});
+	function reset() {
 		streamId = tape.streams[0]?.id ?? 0;
 		selectedAt = null;
 		selectedBlock = null;
@@ -82,7 +88,7 @@
 			const f = (tape.streams.find((s) => s.id === streamId)?.frames ?? []).find((x) => x.at === want.at);
 			if (f) selectFrame(f);
 		}
-	});
+	}
 
 	const stream = $derived(tape.streams.find((s) => s.id === streamId) ?? tape.streams[0]);
 	const frames = $derived(stream?.frames ?? []);
@@ -106,7 +112,14 @@
 	const rows = $derived(visible.map((f) => sequenceRow(f, !!find && matches(f, find))));
 	const sched = $derived(schedule(frames));
 	const trace = $derived(buildTrace(tape));
-	const groups = $derived(tracksOf(trace, tape));
+	const groups = $derived(traceGroups(tracksOf(trace, tape), trace.clocked));
+	const spanTree = $derived(waterfallOf(trace.roots));
+	const byId = $derived(spansById(trace.roots));
+	const traceUnit = $derived(trace.clocked ? ("ns" as const) : ("count" as const));
+	const pickSpan = (s: { id: string }) => {
+		const span = byId.get(s.id);
+		if (span) selectSpan(span);
+	};
 	let traceMode = $state<"tracks" | "tree">("tracks");
 	let help = $state(false);
 
@@ -364,7 +377,7 @@
 						{/each}
 					</div>
 					{#if traceMode === "tree"}
-						<button type="button" class="shrink-0 rounded-sm border border-line px-1.5 text-muted-foreground hover:text-foreground" onclick={() => traceView?.collapseKind("call")}>fold calls</button>
+						<button type="button" class="shrink-0 rounded-sm border border-line px-1.5 text-muted-foreground hover:text-foreground" onclick={() => traceView?.collapseWhere((s) => s.kind === "call")}>fold calls</button>
 					{/if}
 					<button type="button" class="shrink-0 rounded-sm border border-line px-1.5 text-muted-foreground hover:text-foreground" title="Download the trace as OTLP/JSON, for Jaeger, Tempo or any OpenTelemetry collector" onclick={exportOtlp}>export OTLP</button>
 				{:else}
@@ -434,16 +447,35 @@
 					/>
 					<SequenceMinimap class="w-10 shrink-0 border-l border-line" {lanes} {rows} window={inView} cursor={seqIndex === null || seqIndex < 0 ? null : seqIndex} onjump={(i: number) => sequence?.reveal(i, "center")} />
 				{:else if view === "trace" && traceMode === "tracks"}
-					<TraceTracks class="min-h-0 flex-1" {trace} {groups} stream={streamId} at={selectedAt} selected={selectedSpan?.id ?? null} onselect={selectSpan} />
+					<TraceTracks
+						class="min-h-0 flex-1"
+						{identity}
+						{groups}
+						start={trace.start}
+						end={trace.end}
+						unit={traceUnit}
+						countLabel="fr"
+						cursor={frameTime(trace, streamId, selectedAt)}
+						selected={selectedSpan?.id ?? null}
+						onselect={pickSpan}
+					/>
 				{:else if view === "trace"}
-					<TraceView
+					<Waterfall
 						bind:this={traceView}
 						class="min-h-0 flex-1"
-						{trace}
-						stream={streamId}
-						at={selectedAt}
+						{identity}
+						roots={spanTree}
+						start={trace.start}
+						end={trace.end}
+						unit={traceUnit}
+						countLabel="fr"
+						cursor={spanCursor(trace.roots, streamId, selectedAt)}
+						highlight={(w) => {
+							const span = byId.get(w.id);
+							return !!span && holdsFrame(span, streamId, selectedAt);
+						}}
 						selected={selectedSpan?.id ?? null}
-						onselect={selectSpan}
+						onselect={pickSpan}
 					/>
 				{:else}
 					<div class="min-h-0 flex-1 overflow-auto p-2">

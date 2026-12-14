@@ -1,0 +1,97 @@
+// A slow order pipeline for the live view: `orders` (fixtures-src/orders) with every order
+// waiting on a "service" for PAUSE µs, so a run lasts long enough to watch its tape grow.
+// `main N PAUSE` processes N orders (default 20000), each waiting PAUSE µs (default 1000).
+type Job: send {
+    id: u64,
+    rx: Receiver[u64],
+    tx: Sender[u64],
+    clock: Clock,
+    err: Stderr,
+    pause: u64,
+}
+
+fn price(order: u64) -> u64 {
+    let mut h = order * 2654435761u64 % 1000003u64
+    for _ in 0u64 .. 64u64 {
+        h = (h * 31u64 + 7u64) % 1000003u64
+    }
+    h % 9900u64 + 100u64
+}
+
+fn slow_service(clock: Clock, pause: u64) waits {
+    std.clock.sleep_ns(clock, pause * 1000u64)
+}
+
+fn worker(take j: Job) -> u64 waits {
+    let Job(id: id, rx: rx, tx: tx, clock: clock, err: err, pause: pause) = take j
+    let mut log = std.trace.logger(clock, Info)
+    let mut done = 0u64
+    loop {
+        match channel.receive(rx) {
+            Ok(order) => {
+                let mut fields: List[std.trace.Attribute] = list.new()
+                list.push(mut fields, std.trace.Attribute(key: "worker", value: Int(std.int.narrow(id))))
+                list.push(mut fields, std.trace.Attribute(key: "order", value: Int(std.int.narrow(order))))
+                result.unwrap(std.trace.log(mut log, clock, err, Info, None, "pricing", take fields))
+                slow_service(clock, pause)
+                let cents = price(order)
+                result.unwrap(channel.send(tx, cents))
+                done = done + 1u64
+            }
+            Error(_) => return done,
+        }
+    }
+}
+
+pub fn main(tasks: Tasks, out: Stdout, err: Stderr, clock: Clock, argv: Args) -> Result[(), Exit] waits {
+    let n = match args.get(argv, 0) {
+        Some(s) => result.unwrap(std.int.parse_uint(s, 10u32)),
+        None => 20000u64,
+    }
+    let pause = match args.get(argv, 1) {
+        Some(s) => result.unwrap(std.int.parse_uint(s, 10u32)),
+        None => 1000u64,
+    }
+    result.unwrap(stdout.write(out, "orders: start\n"))
+    let (tx0, rx0): (Sender[u64], Receiver[u64]) = channel.new(4u64)
+    let (bk0, br0): (Sender[u64], Receiver[u64]) = channel.new(4u64)
+    let (tx1, rx1): (Sender[u64], Receiver[u64]) = channel.new(4u64)
+    let (bk1, br1): (Sender[u64], Receiver[u64]) = channel.new(4u64)
+    let (tx2, rx2): (Sender[u64], Receiver[u64]) = channel.new(4u64)
+    let (bk2, br2): (Sender[u64], Receiver[u64]) = channel.new(4u64)
+    let (tx3, rx3): (Sender[u64], Receiver[u64]) = channel.new(4u64)
+    let (bk3, br3): (Sender[u64], Receiver[u64]) = channel.new(4u64)
+    let w0 = task.spawn(tasks, bytes 65536u64, Job(id: 0u64, rx: take rx0, tx: take bk0, clock: clock, err: err, pause: pause), worker)
+    let w1 = task.spawn(tasks, bytes 65536u64, Job(id: 1u64, rx: take rx1, tx: take bk1, clock: clock, err: err, pause: pause), worker)
+    let w2 = task.spawn(tasks, bytes 65536u64, Job(id: 2u64, rx: take rx2, tx: take bk2, clock: clock, err: err, pause: pause), worker)
+    let w3 = task.spawn(tasks, bytes 65536u64, Job(id: 3u64, rx: take rx3, tx: take bk3, clock: clock, err: err, pause: pause), worker)
+    let mut total = 0u64
+    let mut sent = 0u64
+    while sent < n {
+        // Deal one round of four, then collect it.
+        let round = if n - sent < 4u64 { n - sent } else { 4u64 }
+        if round > 0u64 { result.unwrap(channel.send(tx0, sent)) }
+        if round > 1u64 { result.unwrap(channel.send(tx1, sent + 1u64)) }
+        if round > 2u64 { result.unwrap(channel.send(tx2, sent + 2u64)) }
+        if round > 3u64 { result.unwrap(channel.send(tx3, sent + 3u64)) }
+        if round > 0u64 { total = total + result.unwrap(channel.receive(br0)) }
+        if round > 1u64 { total = total + result.unwrap(channel.receive(br1)) }
+        if round > 2u64 { total = total + result.unwrap(channel.receive(br2)) }
+        if round > 3u64 { total = total + result.unwrap(channel.receive(br3)) }
+        sent = sent + round
+        if sent % 500u64 == 0u64 {
+            result.unwrap(stdout.write(out, "orders: 500 more\n"))
+        }
+    }
+    let _ = take tx0
+    let _ = take tx1
+    let _ = take tx2
+    let _ = take tx3
+    let handled = result.unwrap(task.join(take w0)) + result.unwrap(task.join(take w1))
+        + result.unwrap(task.join(take w2)) + result.unwrap(task.join(take w3))
+    if handled != n || total == 0u64 {
+        return Error(Exit(status: 1))
+    }
+    result.unwrap(stdout.write(out, "orders: done\n"))
+    Ok(())
+}

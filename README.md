@@ -7,9 +7,10 @@ block head.
 | Path | Holds |
 |---|---|
 | `tape-json/` | Rust CLI: decodes a tape with `hirsel-tape-format` (the replay decoder, by path from `../hirsel`) and prints JSON. It also reads raw block heads itself, so damaged tapes still show their layout, and maps each frame back to its bytes by re-encoding it and matching the payload. |
-| `app/` | SvelteKit 2 app built from metrical-ui registry components (theme, panel, property-grid, json-tree, data-table, sequence, timeline, hash, kv-inline, status, toggle-group, resizable, select, button, empty). |
+| `app/` | SvelteKit 3 app built from metrical-ui registry components (theme, panel, property-grid, json-tree, data-table, sequence, timeline, trace-tracks, waterfall, time-window, hex-view, shortcut-sheet, hash, kv-inline, status, toggle-group, resizable, select, button, empty). The tape-specific views stay in `app/src/lib/tape-debugger/`; `trace.ts` maps the trace onto the registry's trace views. |
 | `fixtures/` | Tapes: `tasks-demo` (recorded from `fixtures-src/tasks-demo`), `units-demo-panic` (a recording cut short by a runtime panic), the four test tapes from `hirsel-core-rt/src/tape/testdata`, and `net-damaged` (one byte flipped). |
 | `scripts/fixtures.sh` | Builds `tape-json` and decodes `fixtures/*.tape` into `app/static/fixtures/`. |
+| `scripts/live-orders.sh` | Records `examples/live-orders` into `live/` for the live view. |
 
 ## Run it
 
@@ -87,3 +88,43 @@ Recorded with the hooked record runtime (see `bench/`), from the hirsel checkout
       --runtime ../hirsel-tape-debugger/bench/rt/hooked.a \
       --grant Tasks --grant Stdout --grant Stderr --grant Clock -o orders
     HIRSEL_RECORD=orders.tape HIRSEL_TAPE_SITES=orders.sites ./orders 10000 2>/dev/null
+
+## Live tapes
+
+The debugger can follow a tape while the program is still recording it. Put the recording in
+`live/` (the app's `LIVE_DIR`): `NAME.tape`, with `NAME.sites` from `HIRSEL_TAPE_SITES` for
+source positions, and `NAME.roots` (one `PREFIX=DIR` per line) for where those positions'
+files are. The tape menu lists it as `live:NAME`, and `/?live=NAME` opens it.
+
+```sh
+scripts/live-orders.sh 20000 3000      # 20,000 orders, each waiting 3 ms: about 15 s
+```
+
+`examples/live-orders` is `orders` with every order waiting PAUSE µs, so a run lasts long
+enough to watch. The script builds it once into `bench/bin/` with the hooked record runtime;
+set `CC_WRAPPER` to a C compiler that links against the host's libc if the toolchain's own
+link kit is older than the runtime archive.
+
+How it works:
+
+- `tape-json TAPE --follow` polls the file every 100 ms. When it has grown, it checks the
+  blocks again, decodes the new ones on each stream (keeping each stream's decoder state
+  between passes) and prints one JSON event per line: the header, streams, each block's
+  frames, the stream ends, new blocks, source files and a tick with the size. It exits once
+  every stream has ended.
+- `/api/live/NAME` runs it and streams its output; closing the page stops it.
+- The page rebuilds the `Tape` from the events and hands the views a new copy at most every
+  500 ms, and no sooner than three times the last rebuild took. The header shows
+  `recording` until every stream has ended.
+- In the trace tracks, `End` jumps to the end of the run; a window that reaches the end then
+  follows it as the run grows.
+
+Limits:
+
+- Frames appear when the recorder seals a block: every 64 KiB or 21,845 frames per stream, and
+  at the stream's end. A busy program seals blocks many times a second; a quiet one can hold
+  a block open for minutes, and an idle stream shows nothing until it ends. Sealing on a timer
+  would need a change to the runtime's recorder.
+- The views rebuild from the whole tape on every update. That takes about 0.7 s for the trace
+  of a 170,000-frame run, so updates slow down and the page pauses briefly as a long run
+  grows. Building the trace incrementally would fix that.

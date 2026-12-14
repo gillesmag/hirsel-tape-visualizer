@@ -251,6 +251,9 @@ export function tapeState(t: Tape): { label: string; tone: "ok" | "warn" | "fail
 	if (t.error) return { label: t.error, tone: "fail" };
 	const bad = t.streams.find((s) => s.error);
 	if (bad) return { label: `${bad.error} in ${bad.name}`, tone: bad.error === "Truncated" ? "warn" : "fail" };
+	// Only a live tape has streams with neither an end nor an error: they are still being written.
+	const open = t.streams.filter((s) => !s.end).length;
+	if (open || !t.streams.length) return { label: `recording · ${open} open stream${open === 1 ? "" : "s"}`, tone: "warn" };
 	const ending = t.streams[0]?.end;
 	return { label: ending ? `complete · ${ending}` : "complete", tone: ending && ending !== "Returned" ? "warn" : "ok" };
 }

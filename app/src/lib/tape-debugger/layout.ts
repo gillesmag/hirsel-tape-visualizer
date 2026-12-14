@@ -2,7 +2,7 @@
 // the frame decoder in crates/hirsel-tape-format/src/frames.rs; only the fields whose
 // layout is fixed by the kind are split out, the rest is one span.
 import type { Block, Frame } from "#lib/tape.js";
-import type { Span } from "./hex-view.svelte";
+import type { HexSpan as Span } from "#lib/components/ui/hex-view/index.js";
 
 const C = {
 	head: "var(--chart-1)",

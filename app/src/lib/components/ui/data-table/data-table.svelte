@@ -11,6 +11,8 @@
 		/** Key of the selected row. */
 		selected?: Key | null;
 		onselect?: (row: T) => void;
+		/** Open a row: a click, or Enter on the selected row. Arrow keys only select. */
+		onactivate?: (row: T) => void;
 		sort?: Sort;
 		/** Extra classes for a row, e.g. to dim or flag it. */
 		rowClass?: (row: T) => string | undefined;
@@ -26,6 +28,7 @@
 		key,
 		selected = $bindable(null),
 		onselect,
+		onactivate,
 		sort = $bindable(null),
 		rowClass,
 		lines = false,
@@ -88,6 +91,11 @@
 			Home: 0,
 			End: last,
 		};
+		if (e.key === "Enter" && onactivate && sorted[at]) {
+			e.preventDefault();
+			onactivate(sorted[at]);
+			return;
+		}
 		if (e.key in moves && sorted.length) {
 			e.preventDefault();
 			choose(moves[e.key]);
@@ -186,12 +194,16 @@
 					tabindex="-1"
 					aria-selected={i === selectedIndex}
 					class={cn(
-						"grid h-full cursor-default border-b border-line/60",
+						"grid h-full border-b border-line/60",
+						onactivate ? "cursor-pointer" : "cursor-default",
 						i === selectedIndex ? "selected" : "hover:bg-muted/50",
 						rowClass?.(r)
 					)}
 					style:grid-template-columns={template}
-					onclick={() => choose(i)}
+					onclick={() => {
+						choose(i);
+						if (sorted[i]) onactivate?.(sorted[i]);
+					}}
 					onkeydown={() => {}}
 				>
 					{#each columns as c (c.id)}
